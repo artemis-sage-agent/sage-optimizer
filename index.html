@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAGE Fleet Optimizer - Star Atlas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Satoshi', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #b0b0b0;
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tab {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .tab:hover {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: rgba(0, 255, 255, 0.5);
+        }
+
+        .tab.active {
+            background: rgba(0, 255, 255, 0.3);
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .content {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .section h3 {
+            color: #80bfff;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .ship-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .ship-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .ship-card:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: rgba(0, 255, 255, 0.5);
+        }
+
+        .ship-card.selected {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+        }
+
+        .ship-card .ship-name {
+            font-weight: bold;
+            color: #00ffff;
+            margin-bottom: 5px;
+        }
+
+        .ship-card .ship-class {
+            color: #80bfff;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .ship-card .ship-points {
+            color: #ffff80;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .ship-card .ship-stats {
+            font-size: 0.8rem;
+            color: #b0b0b0;
+            margin-top: 5px;
+        }
+
+        .ship-card .ship-quantity {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #00ffff;
+            color: #000;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .objective-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .objective {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .objective:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: rgba(0, 255, 255, 0.5);
+        }
+
+        .objective.selected {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .results {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .fleet-composition {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #00ffff;
+        }
+
+        .fleet-title {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .fleet-ships {
+            color: #e0e0e0;
+            margin-bottom: 10px;
+        }
+
+        .fleet-stats {
+            color: #80bfff;
+            font-size: 0.9rem;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 0, 0.1);
+            border: 1px solid rgba(255, 255, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #ffff80;
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff8080;
+        }
+
+        .success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #80ff80;
+        }
+
+        .resource-table, .craft-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .resource-table th, .resource-table td,
+        .craft-table th, .craft-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .resource-table th, .craft-table th {
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .ship-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .objective-group {
+                flex-direction: column;
+            }
+        }
+
+        .total-points {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .total-points h3 {
+            color: #00ffff;
+            margin-bottom: 10px;
+        }
+
+        .total-points .points-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffff80;
+        }
+
+        .scrollable {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SAGE Fleet Optimizer</h1>
+            <p>Optimize your Star Atlas SAGE operations with advanced fleet composition and profit analysis</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('fleet')">Fleet Builder</div>
+            <div class="tab" onclick="showTab('lp')">LP Efficiency</div>
+            <div class="tab" onclick="showTab('arbitrage')">Market Arbitrage</div>
+        </div>
+
+        <!-- Fleet Builder Tab -->
+        <div id="fleet" class="content active">
+            <div class="section">
+                <h2>Ship Inventory</h2>
+                <div class="info-box">
+                    Select ships from your inventory. Click to add, click again to increase quantity. Fleet point cap: 145 per fleet.
+                </div>
+                
+                <div class="total-points">
+                    <h3>Total Fleet Points</h3>
+                    <div class="points-value" id="totalPoints">0</div>
+                    <div style="margin-top: 10px; color: #b0b0b0;">
+                        Fleets Needed: <span id="fleetsNeeded">0</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Filter by Class:</label>
+                    <select class="form-control" id="classFilter" onchange="filterShips()">
+                        <option value="">All Classes</option>
+                        <option value="1">Class 1 (1 point)</option>
+                        <option value="2">Class 2 (4 points)</option>
+                        <option value="3">Class 3 (9 points)</option>
+                        <option value="4">Class 4 (16 points)</option>
+                        <option value="5">Class 5 (25 points)</option>
+                        <option value="6">Class 6 (36 points)</option>
+                        <option value="7">Class 7 (49 points)</option>
+                        <option value="9">Class 9 (81 points)</option>
+                    </select>
+                </div>
+
+                <div class="ship-grid" id="shipGrid">
+                    <!-- Ships will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Fleet Objective</h2>
+                <div class="objective-group" id="objectives">
+                    <div class="objective selected" data-objective="mining" onclick="selectObjective('mining')">
+                        <h3>Mining</h3>
+                        <p>Optimize for mining rate and cargo capacity</p>
+                    </div>
+                    <div class="objective" data-objective="scanning" onclick="selectObjective('scanning')">
+                        <h3>Scanning</h3>
+                        <p>Maximize SDU production and survey efficiency</p>
+                    </div>
+                    <div class="objective" data-objective="freighting" onclick="selectObjective('freighting')">
+                        <h3>Freighting</h3>
+                        <p>Optimize cargo capacity and fuel efficiency</p>
+                    </div>
+                    <div class="objective" data-objective="crafting" onclick="selectObjective('crafting')">
+                        <h3>Crafting</h3>
+                        <p>Maximize crew and cargo for production chains</p>
+                    </div>
+                    <div class="objective" data-objective="profit" onclick="selectObjective('profit')">
+                        <h3>Profit Max</h3>
+                        <p>Balance efficiency across all activities</p>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="optimizeFleets()">Optimize Fleet Composition</button>
+                
+                <div class="results" id="fleetResults" style="display: none;">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- LP Efficiency Tab -->
+        <div id="lp" class="content">
+            <div class="section">
+                <h2>LP Efficiency Calculator</h2>
+                <div class="info-box">
+                    Calculate net LP per hour and LP per ATLAS for all craftable items, including supply chain complexity and compounding fees.
+                </div>
+
+                <div class="two-column">
+                    <div>
+                        <h3>Crew Assignment</h3>
+                        <div class="form-group">
+                            <label>Available Crew:</label>
+                            <input type="number" class="form-control" id="availableCrew" value="100" min="1">
+                        </div>
+                        
+                        <h3>Travel Times</h3>
+                        <div class="form-group">
+                            <label>Mining to Starbase (hours):</label>
+                            <input type="number" class="form-control" id="miningTravel" value="1" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label>Between Starbases (hours):</label>
+                            <input type="number" class="form-control" id="starbaseTravel" value="0.5" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>Market Conditions</h3>
+                        <div class="form-group">
+                            <label>ATLAS Price (USD):</label>
+                            <input type="number" class="form-control" id="atlasPrice" value="0.0002" step="0.0001">
+                        </div>
+                        <div class="form-group">
+                            <label>Resource Price Multiplier:</label>
+                            <input type="number" class="form-control" id="priceMultiplier" value="1.0" step="0.1" title="Adjust for current market conditions">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculateLPEfficiency()">Calculate LP Efficiency</button>
+
+                <div class="results" id="lpResults" style="display: none;">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Arbitrage Tab -->
+        <div id="arbitrage" class="content">
+            <div class="section">
+                <h2>Market Arbitrage Calculator</h2>
+                <div class="info-box">
+                    Calculate profit per trip between starbases, accounting for fuel costs, travel time, and cargo capacity.
+                </div>
+
+                <div class="two-column">
+                    <div>
+                        <h3>Route Configuration</h3>
+                        <div class="form-group">
+                            <label>From Starbase:</label>
+                            <select class="form-control" id="fromStarbase">
+                                <option value="UST-2">UST-2 (Ustur)</option>
+                                <option value="UST-3">UST-3 (Ustur)</option>
+                                <option value="UST-4">UST-4 (Ustur)</option>
+                                <option value="UST-5">UST-5 (Ustur)</option>
+                                <option value="ONI-2">ONI-2 (ONI)</option>
+                                <option value="ONI-3">ONI-3 (ONI)</option>
+                                <option value="ONI-4">ONI-4 (ONI)</option>
+                                <option value="ONI-5">ONI-5 (ONI)</option>
+                                <option value="MUD-2">MUD-2 (MUD)</option>
+                                <option value="MUD-3">MUD-3 (MUD)</option>
+                                <option value="MUD-4">MUD-4 (MUD)</option>
+                                <option value="MUD-5">MUD-5 (MUD)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>To Starbase:</label>
+                            <select class="form-control" id="toStarbase">
+                                <option value="UST-2">UST-2 (Ustur)</option>
+                                <option value="UST-3">UST-3 (Ustur)</option>
+                                <option value="UST-4">UST-4 (Ustur)</option>
+                                <option value="UST-5">UST-5 (Ustur)</option>
+                                <option value="ONI-2">ONI-2 (ONI)</option>
+                                <option value="ONI-3">ONI-3 (ONI)</option>
+                                <option value="ONI-4">ONI-4 (ONI)</option>
+                                <option value="ONI-5">ONI-5 (ONI)</option>
+                                <option value="MUD-2">MUD-2 (MUD)</option>
+                                <option value="MUD-3">MUD-3 (MUD)</option>
+                                <option value="MUD-4">MUD-4 (MUD)</option>
+                                <option value="MUD-5">MUD-5 (MUD)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Travel Time (hours):</label>
+                            <input type="number" class="form-control" id="travelTime" value="2" step="0.5">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>Ship Selection</h3>
+                        <div class="form-group">
+                            <label>Ship for Trading:</label>
+                            <select class="form-control" id="tradeShip">
+                                <!-- Will be populated with freighter ships -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fuel Price (ATLAS):</label>
+                            <input type="number" class="form-control" id="fuelPrice" value="0.00005" step="0.00001">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Resource Prices</h3>
+                    <div class="form-group">
+                        <label>Select Resource:</label>
+                        <select class="form-control" id="arbitrageResource" onchange="updatePriceSuggestions()">
+                            <option value="">Choose resource...</option>
+                            <!-- Will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label>Buy Price (ATLAS):</label>
+                            <input type="number" class="form-control" id="buyPrice" step="0.00001">
+                        </div>
+                        <div class="form-group">
+                            <label>Sell Price (ATLAS):</label>
+                            <input type="number" class="form-control" id="sellPrice" step="0.00001">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculateArbitrage()">Calculate Arbitrage</button>
+
+                <div class="results" id="arbitrageResults" style="display: none;">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Ship Database with all SAGE ships and their stats
+        const SHIPS = {
+            // Class 1 Ships
+            "OGKARU": {
+                name: "Ogrika Ruch",
+                class: 1,
+                points: 1,
+                crew: 1,
+                cargo: 249,
+                fuel: 450,
+                ammo: 104,
+                mining: 2620,
+                speed: 7600,
+                price: 4990,
+                type: "Racer"
+            },
+            "OPALJ": {
+                name: "Opal Jet",
+                class: 1,
+                points: 1,
+                crew: 1,
+                cargo: 249,
+                fuel: 450,
+                ammo: 104,
+                mining: 2620,
+                speed: 8100,
+                price: 3990,
+                type: "Racer"
+            },
+            "FBLAIR": {
+                name: "Fimbul Airbike",
+                class: 1,
+                points: 1,
+                crew: 1,
+                cargo: 249,
+                fuel: 450,
+                ammo: 104,
+                mining: 2620,
+                speed: 8400,
+                price: 2990,
+                type: "Racer"
+            },
+            "VZUSSO": {
+                name: "VZUS solos",
+                class: 1,
+                points: 1,
+                crew: 1,
+                cargo: 249,
+                fuel: 450,
+                ammo: 104,
+                mining: 2620,
+                speed: 7600,
+                price: 4410,
+                type: "Racer"
+            },
+            "PULSE": {
+                name: "Busan Pulse",
+                class: 1,
+                points: 1,
+                crew: 1,
+                cargo: 249,
+                fuel: 450,
+                ammo: 104,
+                mining: 2620,
+                speed: 8600,
+                price: null,
+                type: "Racer"
+            },
+            "PX4": {
+                name: "Pearce X4",
+                class: 1,
+                points: 1,
+                crew: 1,
+                cargo: 389,
+                fuel: 267,
+                ammo: 228,
+                mining: 3200,
+                speed: 7000,
+                price: 7800,
+                type: "Fighter"
+            },
+            "FBLEUN": {
+                name: "Fimbul ECOS Unibomba",
+                class: 1,
+                points: 1,
+                crew: 1,
+                cargo: 274,
+                fuel: 267,
+                ammo: 336,
+                mining: 3250,
+                speed: 5200,
+                price: 8490,
+                type: "Bomber"
+            },
+            
+            // Class 2 Ships
+            "CALMAX": {
+                name: "Calico Maxhog",
+                class: 2,
+                points: 4,
+                crew: 1,
+                cargo: 2205,
+                fuel: 1150,
+                ammo: 288,
+                mining: 7430,
+                speed: 6700,
+                price: 39400,
+                type: "Transport"
+            },
+            "OPALJJ": {
+                name: "Opal Jetjet",
+                class: 2,
+                points: 4,
+                crew: 2,
+                cargo: 863,
+                fuel: 1797,
+                ammo: 359,
+                mining: 8100,
+                speed: 8100,
+                price: 34900,
+                type: "Racer"
+            },
+            "FBLLOW": {
+                name: "Fimbul Lowbie",
+                class: 2,
+                points: 4,
+                crew: 1,
+                cargo: 1965,
+                fuel: 1390,
+                ammo: 288,
+                mining: 7430,
+                speed: 6100,
+                price: 39000,
+                type: "Transport"
+            },
+            "OGKANR": {
+                name: "Ogrika Niruch",
+                class: 2,
+                points: 4,
+                crew: 1,
+                cargo: 1965,
+                fuel: 1390,
+                ammo: 288,
+                mining: 7430,
+                speed: 6400,
+                price: 118990,
+                type: "Transport"
+            },
+            "CALSCD": {
+                name: "Calico Scud",
+                class: 2,
+                points: 4,
+                crew: 1,
+                cargo: 863,
+                fuel: 1797,
+                ammo: 359,
+                mining: 8100,
+                speed: 7800,
+                price: 119000,
+                type: "Racer"
+            },
+            "PX5": {
+                name: "Pearce X5",
+                class: 2,
+                points: 4,
+                crew: 2,
+                cargo: 1107,
+                fuel: 923,
+                ammo: 1270,
+                mining: 9900,
+                speed: 6400,
+                price: 69000,
+                type: "Fighter"
+            },
+            
+            // Class 3 Ships
+            "OGKAMK": {
+                name: "Ogrika Mik",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 3832,
+                fuel: 4023,
+                ammo: 4396,
+                mining: 30620,
+                speed: 6400,
+                price: 199000,
+                type: "Fighter"
+            },
+            "VZUSAM": {
+                name: "VZUS ambwe",
+                class: 3,
+                points: 9,
+                crew: 3,
+                cargo: 4180,
+                fuel: 4313,
+                ammo: 4645,
+                mining: 29790,
+                speed: 5200,
+                price: 199000,
+                type: "Bounty Hunter"
+            },
+            "CHI": {
+                name: "Rainbow Chi",
+                class: 3,
+                points: 9,
+                crew: 1,
+                cargo: 3832,
+                fuel: 4023,
+                ammo: 4396,
+                mining: 30620,
+                speed: 7300,
+                price: 137900,
+                type: "Fighter"
+            },
+            "CALSHIP": {
+                name: "Calico Shipit",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 11363,
+                fuel: 4562,
+                ammo: 622,
+                mining: 22760,
+                speed: 3200,
+                price: null,
+                type: "Freighter"
+            },
+            "PR6": {
+                name: "Pearce R6",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 7399,
+                fuel: 5142,
+                ammo: 995,
+                mining: 22860,
+                speed: 5800,
+                price: 590000,
+                type: "Repair"
+            },
+            "THRILL": {
+                name: "Busan Thrill of Life",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 3832,
+                fuel: 4023,
+                ammo: 4396,
+                mining: 30620,
+                speed: 7000,
+                price: 690000,
+                type: "Fighter"
+            },
+            "CALMED": {
+                name: "Calico Medtech",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 4379,
+                fuel: 6138,
+                ammo: 1825,
+                mining: 25040,
+                speed: 5500,
+                price: 499000,
+                type: "Rescue"
+            },
+            "IMP1": {
+                name: "Armstrong IMP Tip",
+                class: 3,
+                points: 9,
+                crew: 3,
+                cargo: 9323,
+                fuel: 4894,
+                ammo: 1161,
+                mining: 62070,
+                speed: 3900,
+                price: 690000,
+                type: "Miner"
+            },
+            "TUFAFE": {
+                name: "Tufa Feist",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 3832,
+                fuel: 3193,
+                ammo: 5225,
+                mining: 30620,
+                speed: 8100,
+                price: 188000,
+                type: "Fighter"
+            },
+            "FBLBEA": {
+                name: "Fimbul BYOS Earp",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 3832,
+                fuel: 3193,
+                ammo: 5225,
+                mining: 30620,
+                speed: 7700,
+                price: 199000,
+                type: "Fighter"
+            },
+            "OPALRF": {
+                name: "Opal Rayfam",
+                class: 3,
+                points: 9,
+                crew: 2,
+                cargo: 5640,
+                fuel: 4147,
+                ammo: 1659,
+                mining: 25240,
+                speed: 4700,
+                price: 890000,
+                type: "Data Runner"
+            },
+            "PX6": {
+                name: "Pearce X6",
+                class: 3,
+                points: 9,
+                crew: 3,
+                cargo: 4661,
+                fuel: 3193,
+                ammo: 4396,
+                mining: 30620,
+                speed: 6400,
+                price: 199000,
+                type: "Fighter"
+            },
+            
+            // Class 4 Ships
+            "OGKATU": {
+                name: "Ogrika Tursic",
+                class: 4,
+                points: 16,
+                crew: 4,
+                cargo: 13264,
+                fuel: 13924,
+                ammo: 18087,
+                mining: 94680,
+                speed: 6400,
+                price: null,
+                type: "Fighter"
+            },
+            "OM": {
+                name: "Rainbow Om",
+                class: 4,
+                points: 16,
+                crew: 4,
+                cargo: 39332,
+                fuel: 18661,
+                ammo: 2153,
+                mining: 70370,
+                speed: 3800,
+                price: null,
+                type: "Freighter"
+            },
+            "PF4": {
+                name: "Pearce F4",
+                class: 4,
+                points: 16,
+                crew: 4,
+                cargo: 16135,
+                fuel: 13924,
+                ammo: 15216,
+                mining: 94680,
+                speed: 6400,
+                price: null,
+                type: "Fighter"
+            },
+            "CALEV": {
+                name: "Calico Evac",
+                class: 4,
+                points: 16,
+                crew: 7,
+                cargo: 18030,
+                fuel: 15503,
+                ammo: 6316,
+                mining: 77410,
+                speed: 5500,
+                price: null,
+                type: "Rescue"
+            },
+            "CALATS": {
+                name: "Calico ATS Enforcer",
+                class: 4,
+                points: 16,
+                crew: 2,
+                cargo: 16135,
+                fuel: 13924,
+                ammo: 15216,
+                mining: 94680,
+                speed: 6700,
+                price: null,
+                type: "Fighter"
+            },
+            "FBLBRA": {
+                name: "Fimbul BYOS Ranger",
+                class: 4,
+                points: 16,
+                crew: 5,
+                cargo: 16652,
+                fuel: 20097,
+                ammo: 5742,
+                mining: 78050,
+                speed: 6500,
+                price: null,
+                type: "Data Runner"
+            },
+            "FBLMEX": {
+                name: "Fimbul Mamba EX",
+                class: 4,
+                points: 16,
+                crew: 5,
+                cargo: 17341,
+                fuel: 14929,
+                ammo: 16077,
+                mining: 92120,
+                speed: 4900,
+                price: 399900,
+                type: "Bounty Hunter"
+            },
+            "IMP2": {
+                name: "Armstrong IMP Tap",
+                class: 4,
+                points: 16,
+                crew: 5,
+                cargo: 32270,
+                fuel: 19810,
+                ammo: 4019,
+                mining: 191920,
+                speed: 3900,
+                price: null,
+                type: "Miner"
+            },
+            "VZUSOP": {
+                name: "VZUS opod",
+                class: 4,
+                points: 16,
+                crew: 5,
+                cargo: 13781,
+                fuel: 22968,
+                ammo: 5742,
+                mining: 78050,
+                speed: 4700,
+                price: null,
+                type: "Data Runner"
+            },
+            "FBLBPL": {
+                name: "Fimbul BYOS Packlite",
+                class: 4,
+                points: 16,
+                crew: 5,
+                cargo: 45074,
+                fuel: 18661,
+                ammo: 2153,
+                mining: 70370,
+                speed: 4800,
+                price: null,
+                type: "Freighter"
+            },
+            "CALCH": {
+                name: "Calico Compakt Hero",
+                class: 4,
+                points: 16,
+                crew: 4,
+                cargo: 17341,
+                fuel: 16652,
+                ammo: 11484,
+                mining: 85090,
+                speed: 6100,
+                price: null,
+                type: "Multi-role"
+            },
+            "FBLMAM": {
+                name: "Fimbul Mamba",
+                class: 4,
+                points: 16,
+                crew: 5,
+                cargo: 17341,
+                fuel: 14929,
+                ammo: 16077,
+                mining: 92120,
+                speed: 4900,
+                price: null,
+                type: "Bounty Hunter"
+            },
+            
+            // Class 5 Ships
+            "ARC": {
+                name: "Rainbow Arc",
+                class: 5,
+                points: 25,
+                crew: 14,
+                cargo: 156019,
+                fuel: 64594,
+                ammo: 7453,
+                mining: 217580,
+                speed: 3800,
+                price: null,
+                type: "Freighter"
+            },
+            "PMR8": {
+                name: "Pearce MR8",
+                class: 5,
+                points: 25,
+                crew: 16,
+                cargo: 90914,
+                fuel: 65091,
+                ammo: 34710,
+                mining: 250780,
+                speed: 5100,
+                price: null,
+                type: "Multi-role"
+            },
+            "OGKATP": {
+                name: "Ogrika Thripid",
+                class: 5,
+                points: 25,
+                crew: 11,
+                cargo: 45911,
+                fuel: 58135,
+                ammo: 72544,
+                mining: 292750,
+                speed: 6400,
+                price: null,
+                type: "Fighter"
+            },
+            "OGKASP": {
+                name: "Ogrika Sunpaa",
+                class: 5,
+                points: 25,
+                crew: 19,
+                cargo: 156019,
+                fuel: 64594,
+                ammo: 7453,
+                mining: 217580,
+                speed: 3500,
+                price: null,
+                type: "Freighter"
+            },
+            "FBLBBU": {
+                name: "Fimbul BYOS Butch",
+                class: 5,
+                points: 25,
+                crew: 15,
+                cargo: 45911,
+                fuel: 58135,
+                ammo: 72544,
+                mining: 292750,
+                speed: 7100,
+                price: null,
+                type: "Fighter"
+            },
+            "PR8": {
+                name: "Pearce R8",
+                class: 5,
+                points: 25,
+                crew: 15,
+                cargo: 91823,
+                fuel: 94407,
+                ammo: 12919,
+                mining: 218570,
+                speed: 4700,
+                price: null,
+                type: "Refuel/Repair"
+            },
+            "FBLEGR": {
+                name: "Fimbul ECOS Greenader",
+                class: 5,
+                points: 25,
+                crew: 20,
+                cargo: 59228,
+                fuel: 58135,
+                ammo: 58135,
+                mining: 296700,
+                speed: 4100,
+                price: null,
+                type: "Bomber"
+            },
+            "OPALBB": {
+                name: "Opal Bitboat",
+                class: 5,
+                points: 25,
+                crew: 21,
+                cargo: 81488,
+                fuel: 57638,
+                ammo: 11925,
+                mining: 219560,
+                speed: 6400,
+                price: null,
+                type: "Transport"
+            },
+            
+            // Class 6 Ships
+            "CALG": {
+                name: "Calico Guardian",
+                class: 6,
+                points: 36,
+                crew: 47,
+                cargo: 242159,
+                fuel: 233904,
+                ammo: 171988,
+                mining: 813420,
+                speed: 6100,
+                price: null,
+                type: "Multi-role"
+            },
+            "PC9": {
+                name: "Pearce C9",
+                class: 6,
+                points: 36,
+                crew: 59,
+                cargo: 227712,
+                fuel: 201226,
+                ammo: 251103,
+                mining: 905150,
+                speed: 6400,
+                price: null,
+                type: "Fighter"
+            },
+            "HEART": {
+                name: "Busan Maiden Heart",
+                class: 6,
+                points: 36,
+                crew: 51,
+                cargo: 227712,
+                fuel: 201226,
+                ammo: 251103,
+                mining: 905150,
+                speed: 7000,
+                price: null,
+                type: "Fighter"
+            },
+            "VZUSBA": {
+                name: "VZUS ballad",
+                class: 6,
+                points: 36,
+                crew: 51,
+                cargo: 227712,
+                fuel: 201226,
+                ammo: 251103,
+                mining: 905150,
+                speed: 5800,
+                price: null,
+                type: "Fighter"
+            },
+            "OGKAJA": {
+                name: "Ogrika Jod Asteris",
+                class: 6,
+                points: 36,
+                crew: 63,
+                cargo: 316458,
+                fuel: 233904,
+                ammo: 41277,
+                mining: 678870,
+                speed: 6400,
+                price: null,
+                type: "Transport"
+            },
+            "IMP3": {
+                name: "Armstrong IMP",
+                class: 6,
+                points: 36,
+                crew: 43,
+                cargo: 524220,
+                fuel: 237344,
+                ammo: 48157,
+                mining: 1834770,
+                speed: 3900,
+                price: null,
+                type: "Miner"
+            },
+            "FBLSLE": {
+                name: "Fimbul Sledbarge",
+                class: 6,
+                points: 36,
+                crew: 41,
+                cargo: 608838,
+                fuel: 223585,
+                ammo: 25798,
+                mining: 672750,
+                speed: 2600,
+                price: null,
+                type: "Freighter"
+            },
+            "FBLEBO": {
+                name: "Fimbul ECOS Bombarella",
+                class: 6,
+                points: 36,
+                crew: 63,
+                cargo: 205010,
+                fuel: 201226,
+                ammo: 270022,
+                mining: 917390,
+                speed: 4100,
+                price: null,
+                type: "Bomber"
+            },
+            "PD9": {
+                name: "Pearce D9",
+                class: 6,
+                points: 36,
+                crew: 41,
+                cargo: 553114,
+                fuel: 189187,
+                ammo: 72235,
+                mining: 733910,
+                speed: 4100,
+                price: null,
+                type: "Salvage"
+            },
+            
+            // Class 7 Ships
+            "FBLETR": {
+                name: "Fimbul ECOS Treearrow",
+                class: 7,
+                points: 49,
+                crew: 118,
+                cargo: 828682,
+                fuel: 696521,
+                ammo: 934648,
+                mining: 2836470,
+                speed: 4100,
+                price: null,
+                type: "Bomber"
+            },
+            "PC11": {
+                name: "Pearce C11",
+                class: 7,
+                points: 49,
+                crew: 109,
+                cargo: 788200,
+                fuel: 696521,
+                ammo: 1107290,
+                mining: 2798650,
+                speed: 6400,
+                price: null,
+                type: "Fighter"
+            },
+            "FBLBTA": {
+                name: "Fimbul BYOS Tankship",
+                class: 7,
+                points: 49,
+                crew: 76,
+                cargo: 788200,
+                fuel: 696521,
+                ammo: 1107290,
+                mining: 2798650,
+                speed: 7700,
+                price: null,
+                type: "Fighter"
+            },
+            
+            // Class 9 Ships (Titans)
+            "PHI": {
+                name: "Rainbow Phi",
+                class: 9,
+                points: 81,
+                crew: 255,
+                cargo: 15149652,
+                fuel: 9771668,
+                ammo: 8987082,
+                mining: 26754910,
+                speed: 7300,
+                price: null,
+                type: "Fighter"
+            },
+            "SUPER": {
+                name: "Fimbul ECOS Superphoenix",
+                class: 9,
+                points: 81,
+                crew: 347,
+                cargo: 9928586,
+                fuel: 9771668,
+                ammo: 14051231,
+                mining: 27116460,
+                speed: 4100,
+                price: null,
+                type: "Bomber"
+            },
+            "T1TAN": {
+                name: "Pearce T1",
+                class: 9,
+                points: 81,
+                crew: 212,
+                cargo: 12296610,
+                fuel: 8345147,
+                ammo: 13266644,
+                mining: 26754910,
+                speed: 6400,
+                price: null,
+                type: "Fighter"
+            },
+            "STAND": {
+                name: "Busan The Last Stand mk. VIII",
+                class: 9,
+                points: 81,
+                crew: 265,
+                cargo: 12296610,
+                fuel: 8345147,
+                ammo: 13266644,
+                mining: 26754910,
+                speed: 7000,
+                price: null,
+                type: "Fighter"
+            }
+        };
+
+        // Resource and crafting data
+        const RESOURCES = {
+            // Raw Materials
+            "HYG": { name: "Hydrogen", hardness: 100, priceRange: [0.00026606, 0.00027777] },
+            "CARBON": { name: "Carbon", hardness: 100, priceRange: [0.00045152, 0.00056986] },
+            "BIOMASS": { name: "Biomass", hardness: 100, priceRange: [0.0004751, 0.00075] },
+            "NITRO": { name: "Nitrogen", hardness: 100, priceRange: [0.00052826, 0.000879] },
+            "FEORE": { name: "Iron Ore", hardness: 200, priceRange: [0.00069102, 0.0008] },
+            "CUORE": { name: "Copper Ore", hardness: 200, priceRange: [0.00071, 0.000799] },
+            "SAND": { name: "Silica", hardness: 200, priceRange: [0.00090802, 0.00125] },
+            "LUMAN": { name: "Lumanite", hardness: 250, priceRange: [0.00100888, 0.00155555] },
+            "TIORE": { name: "Titanium Ore", hardness: 500, priceRange: [0.00120022, 0.001849] },
+            "DIAMOND": { name: "Diamond", hardness: 400, priceRange: [0.0019, 0.002999] },
+            "ROCH": { name: "Rochinol", hardness: 400, priceRange: [0.0019, 0.00242261] },
+            "ARCO": { name: "Arco", hardness: 400, priceRange: [0.0019, 0.00238] },
+            
+            // Crafted Materials
+            "IRON": { name: "Iron", duration: 1, points: 2, fee: 0.0000363, inputs: ["FEORE"] },
+            "COPPER": { name: "Copper", duration: 1, points: 2, fee: 0.00004135, inputs: ["CUORE"] },
+            "TTNM": { name: "Titanium", duration: 1, points: 3, fee: 0.0000871, inputs: ["TIORE"] },
+            "STEEL": { name: "Steel", duration: 4, points: 3, fee: 0.00009965, inputs: ["IRON", "CARBON"] },
+            "POLYMER": { name: "Polymer", duration: 4, points: 3, fee: 0.00001655, inputs: ["BIOMASS", "CARBON"] },
+            "MAGNET": { name: "Magnet", duration: 4, points: 4, fee: 0.00004105, inputs: ["IRON"] },
+            "HCRB": { name: "Hydrocarbon", duration: 2, points: 4, fee: 0.00004825, inputs: ["CARBON", "HYG"] },
+            "GRAPH": { name: "Graphene", duration: 2, points: 5, fee: 0.00007105, inputs: ["CARBON"] },
+            "AGEL": { name: "Aerogel", duration: 2, points: 7, fee: 0.0002932, inputs: ["SAND"] },
+            "ENRGSUB": { name: "Energy Substrate", duration: 6, points: 10, fee: 0.0001403, inputs: ["HYG", "CARBON"] },
+            "CRYSLAT": { name: "Crystal Lattice", duration: 4, points: 13, fee: 0.00020185, inputs: ["SAND", "CARBON"] },
+            "STRANGE": { name: "Strange Emitter", duration: 6, points: 16, fee: 0.00020755, inputs: ["DIAMOND", "ENRGSUB"] },
+            "SPRCOND": { name: "Super Conductor", duration: 8, points: 20, fee: 0.00051015, inputs: ["COPPER", "GRAPH"] },
+            "FRMWRK": { name: "Framework", duration: 12, points: 68, fee: 0.00016795, inputs: ["STEEL", "POLYMER"] },
+            "ELECTRO": { name: "Electronics", duration: 14, points: 92, fee: 0.0001326, inputs: ["COPPER", "SAND"] },
+            "PWRSRC": { name: "Power Source", duration: 15, points: 98, fee: 0.0001246, inputs: ["ENRGSUB", "MAGNET"] },
+            "FSTAB": { name: "Field Stabilizer", duration: 24, points: 222, fee: 0.00085765, inputs: ["CRYSLAT", "STRANGE"] },
+            "PRTACL": { name: "Particle Accelerator", duration: 96, points: 498, fee: 0.00075215, inputs: ["SPRCOND", "FSTAB"] },
+            
+            // Consumables
+            "FUEL": { name: "Fuel", duration: 1, points: 3, fee: 0.0000513, inputs: ["HCRB", "HYG"] },
+            "AMMO": { name: "Ammunition", duration: 1, points: 3, fee: 0.0000622, inputs: ["IRON", "CARBON"] },
+            "FOOD": { name: "Food", duration: 1, points: 6, fee: 0.00005425, inputs: ["BIOMASS"] },
+            "TOOL": { name: "Toolkit", duration: 2, points: 14, fee: 0.0000702, inputs: ["STEEL", "ELECTRO"] }
+        };
+
+        // Global state
+        let selectedShips = {};
+        let selectedObjective = 'mining';
+        let totalFleetPoints = 0;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            populateShipGrid();
+            populateArbitrageSelects();
+            updateTotalPoints();
+        });
+
+        function showTab(tabName) {
+            // Hide all content
+            const contents = document.querySelectorAll('.content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Hide all tab active states
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected content and tab
+            document.getElementById(tabName).classList.add('active');
+            // Find and activate the correct tab button
+            tabs.forEach(tab => {
+                if (tab.getAttribute('onclick') && tab.getAttribute('onclick').includes(tabName)) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+
+        function populateShipGrid() {
+            const grid = document.getElementById('shipGrid');
+            grid.innerHTML = '';
+            
+            const classFilter = document.getElementById('classFilter').value;
+            
+            Object.entries(SHIPS).forEach(([code, ship]) => {
+                if (classFilter && ship.class.toString() !== classFilter) {
+                    return;
+                }
+                
+                const card = document.createElement('div');
+                card.className = 'ship-card';
+                card.dataset.shipCode = code;
+                
+                const quantity = selectedShips[code] || 0;
+                if (quantity > 0) {
+                    card.classList.add('selected');
+                }
+                
+                card.innerHTML = `
+                    <div class="ship-name">${ship.name}</div>
+                    <div class="ship-class">Class ${ship.class} ${ship.type}</div>
+                    <div class="ship-points">${ship.points} Fleet Points</div>
+                    <div class="ship-stats">
+                        Crew: ${ship.crew} | Cargo: ${ship.cargo.toLocaleString()}<br>
+                        Mining: ${ship.mining.toLocaleString()} | Speed: ${ship.speed.toLocaleString()}
+                    </div>
+                    ${quantity > 0 ? `<div class="ship-quantity">${quantity}</div>` : ''}
+                `;
+                
+                card.addEventListener('click', () => toggleShip(code));
+                grid.appendChild(card);
+            });
+        }
+
+        function filterShips() {
+            populateShipGrid();
+        }
+
+        function toggleShip(shipCode) {
+            if (!selectedShips[shipCode]) {
+                selectedShips[shipCode] = 0;
+            }
+            selectedShips[shipCode]++;
+            
+            // Remove if clicked too many times
+            if (selectedShips[shipCode] > 10) {
+                selectedShips[shipCode] = 0;
+            }
+            
+            if (selectedShips[shipCode] === 0) {
+                delete selectedShips[shipCode];
+            }
+            
+            populateShipGrid();
+            updateTotalPoints();
+        }
+
+        function updateTotalPoints() {
+            totalFleetPoints = 0;
+            
+            Object.entries(selectedShips).forEach(([code, quantity]) => {
+                totalFleetPoints += SHIPS[code].points * quantity;
+            });
+            
+            document.getElementById('totalPoints').textContent = totalFleetPoints;
+            document.getElementById('fleetsNeeded').textContent = Math.ceil(totalFleetPoints / 145);
+        }
+
+        function selectObjective(objective) {
+            selectedObjective = objective;
+            
+            const objectives = document.querySelectorAll('.objective');
+            objectives.forEach(obj => obj.classList.remove('selected'));
+            
+            document.querySelector(`[data-objective="${objective}"]`).classList.add('selected');
+        }
+
+        function optimizeFleets() {
+            if (Object.keys(selectedShips).length === 0) {
+                alert('Please select some ships first!');
+                return;
+            }
+            
+            const results = document.getElementById('fleetResults');
+            results.style.display = 'block';
+            
+            // Create ship list for optimization
+            const shipList = [];
+            Object.entries(selectedShips).forEach(([code, quantity]) => {
+                for (let i = 0; i < quantity; i++) {
+                    shipList.push({
+                        code,
+                        ...SHIPS[code]
+                    });
+                }
+            });
+            
+            // Run knapsack optimization
+            const fleets = optimizeFleetComposition(shipList, selectedObjective);
+            
+            let html = `<h3>Optimized Fleet Compositions</h3>`;
+            
+            if (fleets.length === 0) {
+                html += '<div class="info-box error">No valid fleet compositions found. Try reducing ship selection or adjusting objective.</div>';
+            } else {
+                fleets.forEach((fleet, index) => {
+                    const fleetPoints = fleet.ships.reduce((sum, ship) => sum + ship.points, 0);
+                    const totalCargo = fleet.ships.reduce((sum, ship) => sum + ship.cargo, 0);
+                    const totalMining = fleet.ships.reduce((sum, ship) => sum + ship.mining, 0);
+                    const totalCrew = fleet.ships.reduce((sum, ship) => sum + ship.crew, 0);
+                    
+                    html += `
+                        <div class="fleet-composition">
+                            <div class="fleet-title">Fleet ${index + 1} (${fleetPoints}/145 points)</div>
+                            <div class="fleet-ships">
+                                ${fleet.ships.map(ship => ship.name).join(', ')}
+                            </div>
+                            <div class="fleet-stats">
+                                Total Cargo: ${totalCargo.toLocaleString()} | 
+                                Mining Rate: ${totalMining.toLocaleString()} | 
+                                Crew: ${totalCrew} | 
+                                Efficiency Score: ${fleet.score.toFixed(1)}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            results.innerHTML = html;
+        }
+
+        function optimizeFleetComposition(ships, objective) {
+            // Sort ships by efficiency for the given objective
+            const sortedShips = [...ships].sort((a, b) => {
+                const scoreA = calculateShipScore(a, objective);
+                const scoreB = calculateShipScore(b, objective);
+                return scoreB / b.points - scoreA / a.points; // Efficiency per point
+            });
+            
+            const fleets = [];
+            const usedShips = new Set();
+            
+            // Greedy knapsack approach
+            while (sortedShips.some(ship => !usedShips.has(ship))) {
+                const fleet = { ships: [], totalPoints: 0, score: 0 };
+                
+                for (const ship of sortedShips) {
+                    if (usedShips.has(ship)) continue;
+                    
+                    if (fleet.totalPoints + ship.points <= 145) {
+                        fleet.ships.push(ship);
+                        fleet.totalPoints += ship.points;
+                        fleet.score += calculateShipScore(ship, objective);
+                        usedShips.add(ship);
+                    }
+                }
+                
+                if (fleet.ships.length > 0) {
+                    fleets.push(fleet);
+                }
+            }
+            
+            return fleets;
+        }
+
+        function calculateShipScore(ship, objective) {
+            switch (objective) {
+                case 'mining':
+                    return ship.mining * 0.7 + ship.cargo * 0.3;
+                case 'scanning':
+                    return ship.cargo * 0.6 + ship.speed * 0.4;
+                case 'freighting':
+                    return ship.cargo * 0.8 + (10000 / (ship.fuel / ship.cargo)) * 0.2;
+                case 'crafting':
+                    return ship.crew * 300 + ship.cargo * 0.5;
+                case 'profit':
+                    return (ship.mining * 0.3 + ship.cargo * 0.3 + ship.crew * 100 + ship.speed * 0.2) / ship.points;
+                default:
+                    return ship.mining + ship.cargo;
+            }
+        }
+
+        function calculateLPEfficiency() {
+            const crew = parseInt(document.getElementById('availableCrew').value);
+            const miningTravel = parseFloat(document.getElementById('miningTravel').value);
+            const starbaseTravel = parseFloat(document.getElementById('starbaseTravel').value);
+            const atlasPrice = parseFloat(document.getElementById('atlasPrice').value);
+            const priceMultiplier = parseFloat(document.getElementById('priceMultiplier').value);
+            
+            const results = document.getElementById('lpResults');
+            results.style.display = 'block';
+            
+            const lpEfficiencies = [];
+            
+            Object.entries(RESOURCES).forEach(([code, resource]) => {
+                if (!resource.points) return; // Skip raw materials
+                
+                const supplyChain = calculateSupplyChain(code, crew);
+                const totalTime = supplyChain.totalTime + miningTravel + starbaseTravel;
+                const totalCost = supplyChain.totalCost * atlasPrice * priceMultiplier;
+                const totalFees = supplyChain.totalFees * atlasPrice;
+                
+                const lpPerHour = resource.points / totalTime;
+                const lpPerAtlas = resource.points / (totalCost + totalFees);
+                
+                lpEfficiencies.push({
+                    name: resource.name,
+                    points: resource.points,
+                    totalTime: totalTime.toFixed(2),
+                    totalCost: (totalCost + totalFees).toFixed(6),
+                    lpPerHour: lpPerHour.toFixed(2),
+                    lpPerAtlas: lpPerAtlas.toFixed(0),
+                    efficiency: lpPerHour * lpPerAtlas // Combined metric
+                });
+            });
+            
+            // Sort by efficiency
+            lpEfficiencies.sort((a, b) => b.efficiency - a.efficiency);
+            
+            let html = `
+                <h3>LP Efficiency Rankings</h3>
+                <div class="info-box">Ranked by combined LP/hour × LP/ATLAS efficiency score. Higher is better.</div>
+                <table class="resource-table">
+                    <thead>
+                        <tr>
+                            <th>Resource</th>
+                            <th>LP Points</th>
+                            <th>Total Time (h)</th>
+                            <th>Total Cost (ATLAS)</th>
+                            <th>LP/Hour</th>
+                            <th>LP/ATLAS</th>
+                            <th>Efficiency Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            lpEfficiencies.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.points}</td>
+                        <td>${item.totalTime}</td>
+                        <td>${item.totalCost}</td>
+                        <td>${item.lpPerHour}</td>
+                        <td>${item.lpPerAtlas}</td>
+                        <td>${item.efficiency.toFixed(0)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            results.innerHTML = html;
+        }
+
+        function calculateSupplyChain(resourceCode, availableCrew) {
+            const resource = RESOURCES[resourceCode];
+            if (!resource) return { totalTime: 0, totalCost: 0, totalFees: 0 };
+            
+            let totalTime = resource.duration || 0;
+            let totalCost = 0;
+            let totalFees = resource.fee || 0;
+            
+            if (resource.inputs) {
+                resource.inputs.forEach(inputCode => {
+                    const input = RESOURCES[inputCode];
+                    if (input) {
+                        if (input.priceRange) {
+                            // Raw material - add mining/purchase cost
+                            totalCost += (input.priceRange[0] + input.priceRange[1]) / 2;
+                        } else {
+                            // Crafted material - recurse
+                            const subChain = calculateSupplyChain(inputCode, availableCrew);
+                            totalTime += subChain.totalTime;
+                            totalCost += subChain.totalCost;
+                            totalFees += subChain.totalFees * 1.05; // 5% compounding
+                        }
+                    }
+                });
+            }
+            
+            // Apply crew efficiency
+            if (totalTime > 0 && availableCrew > 1) {
+                totalTime = totalTime / Math.min(availableCrew, 10); // Cap crew efficiency
+            }
+            
+            return { totalTime, totalCost, totalFees };
+        }
+
+        function populateArbitrageSelects() {
+            const resourceSelect = document.getElementById('arbitrageResource');
+            const tradeShipSelect = document.getElementById('tradeShip');
+            
+            // Populate resources
+            Object.entries(RESOURCES).forEach(([code, resource]) => {
+                if (resource.priceRange) { // Only raw materials for arbitrage
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = resource.name;
+                    resourceSelect.appendChild(option);
+                }
+            });
+            
+            // Populate freighter ships
+            Object.entries(SHIPS).forEach(([code, ship]) => {
+                if (ship.type.includes('Freighter') || ship.type.includes('Transport') || ship.cargo > 5000) {
+                    const option = document.createElement('option');
+                    option.value = code;
+                    option.textContent = `${ship.name} (${ship.cargo.toLocaleString()} cargo)`;
+                    tradeShipSelect.appendChild(option);
+                }
+            });
+        }
+
+        function updatePriceSuggestions() {
+            const resourceCode = document.getElementById('arbitrageResource').value;
+            if (!resourceCode) return;
+            
+            const resource = RESOURCES[resourceCode];
+            if (resource && resource.priceRange) {
+                document.getElementById('buyPrice').value = resource.priceRange[0];
+                document.getElementById('sellPrice').value = resource.priceRange[1];
+            }
+        }
+
+        function calculateArbitrage() {
+            const resourceCode = document.getElementById('arbitrageResource').value;
+            const shipCode = document.getElementById('tradeShip').value;
+            const travelTime = parseFloat(document.getElementById('travelTime').value);
+            const fuelPrice = parseFloat(document.getElementById('fuelPrice').value);
+            const buyPrice = parseFloat(document.getElementById('buyPrice').value);
+            const sellPrice = parseFloat(document.getElementById('sellPrice').value);
+            
+            if (!resourceCode || !shipCode || !buyPrice || !sellPrice) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const ship = SHIPS[shipCode];
+            const resource = RESOURCES[resourceCode];
+            
+            // Calculate maximum cargo
+            const maxCargo = ship.cargo;
+            
+            // Calculate fuel costs for round trip
+            const fuelConsumption = ship.fuel * (travelTime / 10); // Rough estimate
+            const fuelCost = fuelConsumption * fuelPrice;
+            
+            // Calculate profit
+            const grossProfit = maxCargo * (sellPrice - buyPrice);
+            const netProfit = grossProfit - fuelCost;
+            const profitPerHour = netProfit / (travelTime * 2); // Round trip
+            
+            const results = document.getElementById('arbitrageResults');
+            results.style.display = 'block';
+            
+            const profitPercentage = ((sellPrice - buyPrice) / buyPrice * 100).toFixed(2);
+            
+            let html = `
+                <h3>Arbitrage Analysis: ${resource.name}</h3>
+                <div class="two-column">
+                    <div>
+                        <h4>Route Details</h4>
+                        <p><strong>Ship:</strong> ${ship.name}</p>
+                        <p><strong>Cargo Capacity:</strong> ${maxCargo.toLocaleString()}</p>
+                        <p><strong>Round Trip Time:</strong> ${(travelTime * 2).toFixed(1)} hours</p>
+                        <p><strong>Fuel Consumption:</strong> ${fuelConsumption.toFixed(0)} units</p>
+                    </div>
+                    <div>
+                        <h4>Profit Analysis</h4>
+                        <p><strong>Profit Margin:</strong> ${profitPercentage}%</p>
+                        <p><strong>Gross Profit:</strong> ${grossProfit.toFixed(6)} ATLAS</p>
+                        <p><strong>Fuel Cost:</strong> ${fuelCost.toFixed(6)} ATLAS</p>
+                        <p><strong>Net Profit:</strong> ${netProfit.toFixed(6)} ATLAS</p>
+                    </div>
+                </div>
+                
+                <div class="info-box ${netProfit > 0 ? 'success' : 'error'}">
+                    <h4>Profit per Hour: ${profitPerHour.toFixed(6)} ATLAS</h4>
+                    <p>${netProfit > 0 ? 'Profitable route!' : 'Not profitable - fuel costs exceed profit margin'}</p>
+                </div>
+            `;
+            
+            results.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
